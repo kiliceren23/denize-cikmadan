@@ -1087,7 +1087,7 @@ function links(){
 const ro=new ResizeObserver(()=>{if(W&&M)tide()});ro.observe($('#tsvg'));
 const ro2=new ResizeObserver(()=>{if(W)pressure()});ro2.observe($('#psvg'));
 const ro3=new ResizeObserver(()=>{if(W)rain()});ro3.observe($('#rsvg'));
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
 initSettings();chips();
 if(place)load();else setPlace({name:'İstanbul Boğazı',sub:'Türkiye',lat:41.08,lon:29.06});
 }
