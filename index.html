@@ -217,6 +217,18 @@ footer{background:var(--sea);color:#cfe7ee;padding:22px 0;font-size:14px;margin-
   </div>
  </section>
 
+ <section class="cols" id="su">
+  <div>
+   <h2>Deniz suyu sıcaklığı (dün + 7 gün)</h2>
+   <div class="card"><svg id="ssvg" role="img" aria-label="Deniz suyu sıcaklığı grafiği" style="width:100%;height:200px;display:block"></svg></div>
+   <p class="note">Mavi çizgi su, gri kesikli çizgi hava sıcaklığı. Turuncu alan seçili gün. Değer yüzey suyu içindir; derinlikte su daha soğuk olabilir.</p>
+  </div>
+  <div>
+   <h2>Su sıcaklığı özeti</h2>
+   <div class="card"><div class="rows" id="snow"></div><p id="snote" style="margin:10px 0 0"></p></div>
+  </div>
+ </section>
+
  <section class="cols" id="basinc">
   <div>
    <h2>Basınç (deniz seviyesi, dün + 7 gün)</h2>
@@ -776,7 +788,7 @@ async function load(){
   '&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,visibility,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl'+
   '&daily=sunrise,sunset,weather_code,temperature_2m_max,temperature_2m_min,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,precipitation_sum,precipitation_hours,precipitation_probability_max,uv_index_max'+
   '&current=temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,weather_code,pressure_msl';
- const mu=`https://marine-api.open-meteo.com/v1/marine?${ll}&timezone=auto&forecast_days=7&cell_selection=sea`+
+ const mu=`https://marine-api.open-meteo.com/v1/marine?${ll}&timezone=auto&forecast_days=7&past_days=1&cell_selection=sea`+
   '&hourly=wave_height,wave_direction,wave_period,wind_wave_height,swell_wave_height,swell_wave_direction,swell_wave_period,sea_surface_temperature,ocean_current_velocity,ocean_current_direction,sea_level_height_msl';
  try{
   const [a,b]=await Promise.all([fetch(fu).then(r=>r.json()),fetch(mu).then(r=>r.json()).catch(()=>null)]);
@@ -816,7 +828,7 @@ function render(){
  $('#days').innerHTML=days.map((d,i)=>{const l=dlabel(d),v=dayVerdict(i).level;const c=['var(--mut)','var(--ok)','var(--warn)','var(--bad)'][v];
   return `<button type="button" class="day" aria-pressed="${i===dayIdx}" data-i="${i}"><i style="background:${c}"></i><b>${i===0?'Bugün':i===1?'Yarın':l.g}</b><small>${l.t}${W.daily.precipitation_sum[i]>=0.5?' · ☂ '+f1(W.daily.precipitation_sum[i])+' mm':''} · ${f0(W.daily.wind_speed_10m_max[i])}–${f0(W.daily.wind_gusts_10m_max[i])} kn</small></button>`}).join('');
  $('#days').querySelectorAll('.day').forEach(b=>b.onclick=()=>{dayIdx=+b.dataset.i;render()});
- verdict();nowCards();hourly();pressure();rain();tide();astro();
+ verdict();nowCards();hourly();pressure();rain();sea();tide();astro();
 }
 
 function dayHours(i){const d=W.daily.time[i];return W.hourly.time.map((t,k)=>t.startsWith(d)?k:-1).filter(k=>k>=0)}
@@ -869,7 +881,8 @@ function nowCards(){
   ['Akıntı',`${h.cv!=null?arrow(h.cd,true):''}${f1(h.cv)}<small>kn</small>`,h.cv!=null?`${d16(h.cd)} yönüne akıyor · ${f0(h.cv*51.4)} cm/s`:'Bu noktada akıntı verisi yok'],
   ['Gelgit',nx?`${nx.type==='Y'?'↑':'↓'}<small>${nx.type==='Y'?'yükseliyor':'alçalıyor'}</small>`:'—',nx?`Sonraki ${nx.type==='Y'?'yüksek su':'alçak su'} ${hm(nx.t)} (${f0(nx.v*100)} cm)`:'Deniz seviyesi verisi yok'],
   ['Hava',`${f0(h.tp)}<small>°C</small>`,`${WMO[h.wc]||''} · bulut %${f0(h.cc)} · yağış %${f0(h.pp)}`],
-  ['Deniz suyu',`${f1(h.sst)}<small>°C</small>`,h.vis!=null?`Görüş ${h.vis>=10000?'10+ km':f1(h.vis/1000)+' km'}`:''],
+  ['Deniz suyu',`${f1(h.sst)}<small>°C</small>`,sstNote(h)],
+  ['Görüş',h.vis==null?'—':h.vis>=10000?'10+<small>km</small>':`${f1(h.vis/1000)}<small>km</small>`,h.vis!=null&&h.vis<1000?'Sis: seyirde dikkat':h.vis!=null&&h.vis<4000?'Pus var':'Açık'],
   ['Basınç',`${f0(h.ps)}<small>hPa</small>`,pt==null?'':pt<=-1?`3 saatte ${f1(pt)} hPa — düşüyor`:pt>=1?`3 saatte +${f1(pt)} hPa — yükseliyor`:'Durağan'],
  ];
  $('#now').innerHTML=C.map(c=>`<div class="card"><h3>${c[0]}</h3><div class="val">${c[1]}</div><p>${c[2]}</p></div>`).join('');
@@ -914,6 +927,49 @@ function rain(){
   const hs=dayHours(i).map(k=>W.hourly.cloud_cover[k]).filter(v=>v!=null),cc=hs.length?hs.reduce((a,b)=>a+b,0)/hs.length:null;
   const bar=`<span style="display:inline-block;width:60px;height:8px;border-radius:4px;background:light-dark(#e7eef0,#16323c);vertical-align:1px;margin-right:6px;overflow:hidden"><span style="display:block;height:100%;width:${Math.min(100,ps*5)}%;background:#2f7fd1"></span></span>`;
   return `<div style="${i===dayIdx?'font-weight:600':''}"><span>${i===0?'Bugün':i===1?'Yarın':l.g} ${l.t}<small style="display:block;font-size:13px">${esc(WMO[W.daily.weather_code[i]]||'')}</small></span><b style="font-weight:500;white-space:nowrap;align-self:center">${bar}${f1(ps)} mm · %${f0(pp)} · ☁ %${f0(cc)}</b></div>`}).join('');
+}
+function sstNote(h){
+ if(h.sst==null)return 'Bu noktada su sıcaklığı verisi yok';
+ const d=h.sst-h.tp;
+ return (h.sst<15?'Soğuk su: can yeleği şart':h.sst<20?'Serin su':h.sst<25?'Ilık su':'Sıcak su')+` · havadan ${d>=0?f1(d)+' °C sıcak':f1(-d)+' °C soğuk'}`;
+}
+function sea(){
+ const svg=$('#ssvg');
+ if(!M||!M.hourly.sea_surface_temperature||M.hourly.sea_surface_temperature.every(v=>v==null)){svg.innerHTML='';$('#snow').innerHTML='';$('#snote').textContent='Bu nokta için su sıcaklığı verisi yok. Kıyıdan biraz açıkta bir nokta seç.';return}
+ const T=M.hourly.time,V=M.hourly.sea_surface_temperature;
+ const air=T.map(t=>{const k=W.hourly.time.indexOf(t);return k>=0?W.hourly.temperature_2m[k]:null});
+ const n=T.length-1,w=svg.clientWidth||600,h=200,pl=36,pr=10,pt=14,pb=26;
+ const all=[...V,...air].filter(v=>v!=null),mn=Math.floor(Math.min(...all))-1,mx=Math.ceil(Math.max(...all))+1;
+ const X=i=>pl+(w-pl-pr)*i/n,Y=v=>pt+(h-pt-pb)*(1-(v-mn)/(mx-mn));
+ const d=W.daily.time[dayIdx],ks=T.map((t,i)=>t.startsWith(d)?i:-1).filter(i=>i>=0);
+ let g=ks.length?`<rect x="${X(ks[0])}" y="${pt}" width="${X(ks[ks.length-1])-X(ks[0])}" height="${h-pt-pb}" fill="#ff6b4a" opacity=".1"/>`:'';
+ const stp=Math.max(1,Math.round((mx-mn)/5));
+ for(let v=Math.ceil(mn/stp)*stp;v<=mx;v+=stp)g+=`<line x1="${pl}" x2="${w-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".08"/><text x="${pl-6}" y="${Y(v)+4}" font-size="12" text-anchor="end" fill="currentColor" opacity=".7">${v}°</text>`;
+ const days=[...new Set(T.map(t=>t.slice(0,10)))];
+ days.forEach(dd=>{const k=T.indexOf(dd+'T00:00');if(k<0)return;const l=dlabel(dd);g+=`<line x1="${X(k)}" x2="${X(k)}" y1="${pt}" y2="${h-pb}" stroke="currentColor" opacity=".15"/><text x="${X(k)+4}" y="${h-8}" font-size="12" fill="currentColor" opacity=".7">${l.g} ${l.t.split(' ')[0]}</text>`});
+ const line=(A,attr)=>{let p='',on=false;A.forEach((v,i)=>{if(v==null){on=false;return}p+=(on?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1);on=true});return `<path d="${p}" fill="none" ${attr}/>`};
+ g+=line(air,'stroke="currentColor" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="4 3"');
+ g+=line(V,'stroke="#2f7fd1" stroke-width="3"');
+ const nl=nowLoc().slice(0,13),kn=T.findIndex(t=>t.slice(0,13)===nl);
+ if(kn>=0&&V[kn]!=null)g+=`<line x1="${X(kn)}" x2="${X(kn)}" y1="${pt}" y2="${h-pb}" stroke="#ff6b4a" stroke-width="2" stroke-dasharray="4 3"/><circle cx="${X(kn)}" cy="${Y(V[kn])}" r="4" fill="#ff6b4a"/>`;
+ svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.innerHTML=g;
+ // summary
+ const dv=ks.map(i=>V[i]).filter(v=>v!=null);
+ const k0=dayIdx===0&&kn>=0?kn:(ks.find(i=>+T[i].slice(11,13)===cfg.h1)??ks[0]);
+ const c=V[k0],y=k0>=24?V[k0-24]:null,last=V.filter(v=>v!=null).slice(-1)[0];
+ const sg=x=>x==null?'—':(x>0?'+':'')+f1(x)+' °C';
+ $('#snow').innerHTML=[
+  [dayIdx===0?'Şu an':'Saat '+hm(T[k0]),f1(c)+' °C'],
+  ['Gün içi en düşük / en yüksek',dv.length?f1(Math.min(...dv))+' / '+f1(Math.max(...dv))+' °C':'—'],
+  ['Dünden bu yana',sg(y!=null&&c!=null?c-y:null)],
+  ['7 gün sonra (tahmin)',f1(last)+' °C'],
+  ['Hava ile fark',c!=null&&air[k0]!=null?sg(c-air[k0]):'—'],
+ ].map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join('');
+ let t=c==null?'':c<10?'<b style="color:var(--bad)">Çok soğuk su.</b> Suya düşen biri birkaç dakikada nefes ve kas kontrolünü kaybedebilir: can yeleği giy, yalnız çıkma, yanında yedek kuru giysi bulundur.':
+  c<15?'<b style="color:var(--warn)">Soğuk su.</b> Suya düşme durumunda soğuk şoku ve hipotermi riski var: can yeleği giy, yalnız çıkma.':
+  c<20?'Serin su. Uzun süre suda kalmak üşütür; can yeleğini yine de giy.':'Su ılık. Yine de denize her çıkışta can yeleğini yanında bulundur.';
+ if(y!=null&&c!=null&&Math.abs(c-y)>=1.5)t+=` Son 24 saatte su sıcaklığı ${f1(Math.abs(c-y))} °C ${c>y?'yükseldi':'düştü'}; ani değişimler balığın davranışını ve yerini etkileyebilir.`;
+ $('#snote').innerHTML=t;
 }
 function pcell(h){
  const k=W.hourly.time.indexOf(h.t),p3=k>=3?W.hourly.pressure_msl[k-3]:null,d=p3!=null&&h.ps!=null?h.ps-p3:null;
@@ -965,8 +1021,8 @@ function hourly(){
   <td class="l${lvl(h.wg,lim[2],lim[3])}">${f0(h.wg)}</td>
   <td class="${h.hs!=null?'l'+lvl(h.hs,lim[4],lim[5]):''}">${f1(h.hs)}</td>
   <td>${f1(h.per)}</td><td>${h.cv!=null?f1(h.cv)+' <small>→'+d16(h.cd)+'</small>':'—'}</td>
-  <td>${h.sl!=null?f0(h.sl*100):'—'}</td>${pcell(h)}<td class="${h.pp>=60?'l2':''}">${f0(h.pp)}%</td><td class="${h.pr>=5?'l3':h.pr>=1?'l2':''}">${h.pr>0?f1(h.pr):'0'}</td><td>${f0(h.cc)}%</td><td>${f0(h.tp)}°</td><td style="text-align:left">${WMO[h.wc]||''}</td></tr>`}).join('');
- $('#hourly').innerHTML=`<thead><tr><th>Saat</th><th>Rüzgâr kn</th><th>Hamle kn</th><th>Dalga m</th><th>Periyot sn</th><th>Akıntı kn</th><th>Deniz sev. cm</th><th>Basınç hPa</th><th>Yağış ihtimali</th><th>Yağış mm</th><th>Bulut</th><th>Sıcaklık</th><th>Hava</th></tr></thead><tbody>${rows}</tbody>`;
+  <td>${h.sl!=null?f0(h.sl*100):'—'}</td>${pcell(h)}<td class="${h.pp>=60?'l2':''}">${f0(h.pp)}%</td><td class="${h.pr>=5?'l3':h.pr>=1?'l2':''}">${h.pr>0?f1(h.pr):'0'}</td><td>${f0(h.cc)}%</td><td>${f0(h.tp)}°</td><td>${f1(h.sst)}°</td><td style="text-align:left">${WMO[h.wc]||''}</td></tr>`}).join('');
+ $('#hourly').innerHTML=`<thead><tr><th>Saat</th><th>Rüzgâr kn</th><th>Hamle kn</th><th>Dalga m</th><th>Periyot sn</th><th>Akıntı kn</th><th>Deniz sev. cm</th><th>Basınç hPa</th><th>Yağış ihtimali</th><th>Yağış mm</th><th>Bulut</th><th>Hava °C</th><th>Su °C</th><th>Hava</th></tr></thead><tbody>${rows}</tbody>`;
 }
 
 /* ---- tide ---- */
@@ -1087,6 +1143,7 @@ function links(){
 const ro=new ResizeObserver(()=>{if(W&&M)tide()});ro.observe($('#tsvg'));
 const ro2=new ResizeObserver(()=>{if(W)pressure()});ro2.observe($('#psvg'));
 const ro3=new ResizeObserver(()=>{if(W)rain()});ro3.observe($('#rsvg'));
+const ro4=new ResizeObserver(()=>{if(W)sea()});ro4.observe($('#ssvg'));
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
 initSettings();chips();
 if(place)load();else setPlace({name:'İstanbul Boğazı',sub:'Türkiye',lat:41.08,lon:29.06});
