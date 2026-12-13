@@ -34,6 +34,18 @@ header p{margin:4px 0 14px;color:#bfe0e8}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .srch{position:relative;flex:1 1 260px}
 .srch input{width:100%;height:46px;border-radius:10px;border:0;padding:0 14px;background:#fff;color:#0b2530}
+#pick{position:fixed;inset:0;z-index:50;background:var(--sea);display:flex;flex-direction:column}
+#pick[hidden]{display:none}
+#pick .ph{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;color:#fff}
+#pick .ph b{flex:1;font-family:"Barlow Condensed",Barlow,sans-serif;font-size:22px}
+#pmap{flex:1;background:#aad3df}
+#pick .pf{padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--sea);color:#d8eef3;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#pick .pf span{flex:1 1 200px;font-size:15px}
+#pick .pf .btn{flex:0 0 auto}
+#pick .ly{display:flex;gap:6px}
+#pick .ly button{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid #ffffff55;background:transparent;color:#fff}
+#pick .ly button[aria-pressed=true]{background:#fff;color:var(--sea)}
+.leaflet-container{font:14px Barlow,system-ui,sans-serif}
 #res{position:absolute;left:0;right:0;top:50px;background:#fff;color:#0b2530;border-radius:10px;box-shadow:0 10px 30px #0006;z-index:20;overflow:hidden}
 #res button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 14px;min-height:44px;color:inherit}
 #res button:hover,#res button:focus{background:#e6f2f5}
@@ -124,7 +136,7 @@ td.l1{background:var(--okb)}td.l2{background:var(--warnb)}td.l3{background:var(-
  .wrap{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
  header p{display:none}
  .srch{flex-basis:100%}
- .bar .btn{flex:1 1 0;padding:0 6px;font-size:15px}
+ .bar .btn{flex:1 1 auto;padding:0 8px;font-size:15px}
  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
  .card{padding:11px}
  .card .val{font-size:28px;gap:4px}.card .val small{font-size:15px}
@@ -152,9 +164,10 @@ footer{background:var(--sea);color:#cfe7ee;padding:22px 0;font-size:14px;margin-
     <input id="q" type="search" placeholder="Liman, koy veya şehir ara (ör. Ayvalık, Kaş, Şile)" autocomplete="off" aria-label="Yer ara">
     <div id="res" hidden></div>
    </div>
+   <button class="btn acc" id="mapbtn" type="button">Haritadan seç</button>
    <button class="btn" id="gps" type="button">Konumum</button>
    <button class="btn acc" id="fav" type="button">★ Favori</button>
-   <button class="btn" id="ref" type="button" aria-label="Verileri yenile">Yenile</button>
+   <button class="btn" id="ref" type="button" aria-label="Verileri yenile" title="Yenile" style="flex:0 0 46px;padding:0;font-size:22px">↻</button>
   </div>
   <div class="chips" id="chips"></div>
   <div id="loc">Bir yer seç ya da “Konumum”a bas.</div>
@@ -276,6 +289,15 @@ footer{background:var(--sea);color:#cfe7ee;padding:22px 0;font-size:14px;margin-
   <p>Gelgit değerleri model tahminidir, resmî seyir amaçlı tablo değildir. Türkiye kıyılarında gelgit genelde 10–40 cm’dir; deniz seviyesini çoğu zaman rüzgâr ve basınç daha çok etkiler. Çıkmadan önce MGM denizcilik uyarılarını ve Kıyı Emniyeti/VHF anonslarını kontrol et. Acil durumda: 112 · Sahil Güvenlik 158 · VHF kanal 16.</p>
  </div>
 </footer>
+<div id="pick" hidden role="dialog" aria-modal="true" aria-label="Haritadan nokta seç">
+ <div class="ph"><b>Haritadan nokta seç</b>
+  <div class="ly"><button type="button" data-l="map" aria-pressed="true">Harita</button><button type="button" data-l="sat" aria-pressed="false">Uydu</button></div>
+  <button class="btn" id="pclose" type="button" aria-label="Kapat">✕</button></div>
+ <div id="pmap"></div>
+ <div class="pf"><span id="pinfo">Kontrol etmek istediğin noktaya dokun. Deniz verisi için kıyıdan biraz açığı seçmek daha doğru sonuç verir.</span>
+  <button class="btn" id="pme" type="button">Konumuma git</button>
+  <button class="btn acc" id="pok" type="button" disabled>Bu noktayı kullan</button></div>
+</div>
 <nav id="tabs" aria-label="Bölümler">
  <a href="#ozet"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Özet</a>
  <a href="#saatlik"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Saatlik</a>
@@ -677,6 +699,63 @@ function chips(){
  $('#chips').innerHTML=favs.map((f,i)=>`<button type="button" class="chip" data-i="${i}"><b>${esc(f.name)}</b><span data-x="${i}" aria-label="Sil">✕</span></button>`).join('');
  $('#chips').querySelectorAll('.chip').forEach(c=>c.onclick=e=>{const x=e.target.closest('[data-x]');if(x){favs.splice(+x.dataset.x,1);st.set('favs',favs);chips();return}setPlace(favs[+c.dataset.i])});
 }
+/* ---- map picker (Leaflet + OpenStreetMap + OpenSeaMap) ---- */
+let lmap=null,lmk=null,pickP=null,baseL={},curL='map';
+function loadLeaflet(){
+ if(window.L)return Promise.resolve();
+ return new Promise((ok,no)=>{
+  const c=document.createElement('link');c.rel='stylesheet';c.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(c);
+  const j=document.createElement('script');j.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';j.onload=ok;j.onerror=no;document.head.appendChild(j);
+ });
+}
+async function openPick(){
+ $('#pick').hidden=false;document.body.style.overflow='hidden';
+ try{await loadLeaflet()}catch(e){$('#pinfo').textContent='Harita yüklenemedi (internet bağlantısı gerekli).';return}
+ const c=place?[place.lat,place.lon]:[39,32];
+ if(!lmap){
+  lmap=L.map('pmap',{zoomControl:true}).setView(c,place?10:6);
+  baseL.map=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'});
+  baseL.sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'© Esri'});
+  baseL.map.addTo(lmap);
+  L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenSeaMap'}).addTo(lmap);
+  lmap.on('click',e=>pickAt(e.latlng.lat,e.latlng.lng));
+  favs.forEach(f=>L.circleMarker([f.lat,f.lon],{radius:6,color:'#fff',weight:2,fillColor:'#0f5c70',fillOpacity:1}).bindTooltip(f.name).addTo(lmap).on('click',()=>pickAt(f.lat,f.lon,f.name)));
+ }else lmap.setView(c,Math.max(lmap.getZoom(),place?10:6));
+ setTimeout(()=>lmap.invalidateSize(),50);
+ if(place)pickAt(place.lat,place.lon,place.name,true);
+}
+async function pickAt(lat,lon,name,quiet){
+ lat=Math.round(lat*1e4)/1e4;lon=Math.round(((lon+540)%360-180)*1e4)/1e4;
+ pickP={lat,lon,name:name||'Seçilen nokta',sub:''};
+ if(!lmk)lmk=L.circleMarker([lat,lon],{radius:10,color:'#fff',weight:3,fillColor:'#ff6b4a',fillOpacity:1}).addTo(lmap);else lmk.setLatLng([lat,lon]);
+ $('#pok').disabled=false;
+ $('#pinfo').textContent=`${pickP.name} · ${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+ if(name||quiet)return;
+ const me=pickP;
+ try{
+  const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=12&accept-language=tr&lat=${lat}&lon=${lon}`);
+  const j=await r.json(),a=j.address||{};
+  const nm=a.village||a.town||a.suburb||a.city_district||a.city||a.county||a.state||(j.name)||'';
+  if(pickP!==me)return;
+  if(nm){me.name=nm+' açıkları';me.sub=[a.province||a.state,a.country].filter(Boolean).join(', ')}
+  else{me.name='Deniz noktası';me.sub=''}
+  $('#pinfo').textContent=`${me.name} · ${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+ }catch(e){}
+}
+function closePick(){$('#pick').hidden=true;document.body.style.overflow=''}
+$('#mapbtn').onclick=openPick;
+$('#pclose').onclick=closePick;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#pick').hidden)closePick()});
+$('#pok').onclick=()=>{if(pickP){closePick();setPlace({...pickP});scrollTo(0,0)}};
+$('#pme').onclick=()=>{
+ if(!navigator.geolocation)return;
+ $('#pinfo').textContent='Konum bulunuyor…';
+ navigator.geolocation.getCurrentPosition(p=>{lmap&&lmap.setView([p.coords.latitude,p.coords.longitude],12);pickAt(p.coords.latitude,p.coords.longitude)},()=>{$('#pinfo').textContent='Konum alınamadı. Haritada noktaya dokunarak seçebilirsin.'},{enableHighAccuracy:true,timeout:15000});
+};
+document.querySelectorAll('#pick .ly button').forEach(b=>b.onclick=()=>{
+ if(!lmap||b.dataset.l===curL)return;lmap.removeLayer(baseL[curL]);curL=b.dataset.l;baseL[curL].addTo(lmap);baseL[curL].bringToBack();
+ document.querySelectorAll('#pick .ly button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+});
 function setPlace(p){place=p;st.set('place',p);dayIdx=0;load()}
 function msg(t){$('#msg').textContent=t||''}
 let lastAt=0;
