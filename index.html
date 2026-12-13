@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#073b4c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Denize çık">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>Denize çıkmadan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f8f9,#081a21);--card:light-dark(#ffffff,#0f2a34);--ink:light-dark(#0b2530,#e8f3f5);--mut:light-dark(#4f6b75,#9fb9c1);
+--line:light-dark(#d5e3e7,#1d3f4b);--sea:#073b4c;--sea2:#0f5c70;--acc:#ff6b4a;
+--ok:#1f9d55;--warn:#e0a100;--bad:#d63b2f;--okb:light-dark(#e3f5ea,#0f3322);--warnb:light-dark(#fff4d1,#3a3008);--badb:light-dark(#fde4e1,#3d1512)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+h2{font-size:28px;margin-bottom:12px}
+a{color:inherit}
+button,select,input{font:inherit;font-size:16px}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header{background:var(--sea);color:#fff;padding:18px 0 22px}
+header h1{font-size:40px}
+header p{margin:4px 0 14px;color:#bfe0e8}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.srch{position:relative;flex:1 1 260px}
+.srch input{width:100%;height:46px;border-radius:10px;border:0;padding:0 14px;background:#fff;color:#0b2530}
+#res{position:absolute;left:0;right:0;top:50px;background:#fff;color:#0b2530;border-radius:10px;box-shadow:0 10px 30px #0006;z-index:20;overflow:hidden}
+#res button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 14px;min-height:44px;color:inherit}
+#res button:hover,#res button:focus{background:#e6f2f5}
+.btn{height:46px;padding:0 16px;border-radius:10px;border:1px solid #ffffff55;background:var(--sea2);color:#fff;font-weight:600}
+.btn.acc{background:var(--acc);border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;border-radius:999px;background:#ffffff1f;color:#fff;border:0;min-height:36px;padding:0 6px 0 12px;gap:4px}
+.chip b{font-weight:500}
+.chip span{padding:4px 8px;border-radius:999px;opacity:.7}
+.chip span:hover{opacity:1;background:#ffffff26}
+#loc{margin-top:14px;font-size:15px;color:#d8eef3}
+#loc strong{font-size:22px;color:#fff;font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:600;margin-right:8px}
+.days{display:flex;gap:6px;overflow-x:auto;padding:14px 0 4px;scroll-snap-type:x mandatory}
+.day{flex:none;scroll-snap-align:start;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 12px;min-width:92px;text-align:left}
+.day small{display:block;color:var(--mut);font-size:13px}
+.day i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.day[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+#verdict{border-radius:16px;padding:20px;margin:12px 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+#verdict .big{font-family:"Barlow Condensed",Barlow,sans-serif;font-size:46px;font-weight:700;line-height:1}
+#verdict ul{margin:6px 0 0;padding-left:18px}
+.v-ok{background:var(--okb);border:2px solid var(--ok)}.v-ok .big{color:var(--ok)}
+.v-warn{background:var(--warnb);border:2px solid var(--warn)}.v-warn .big{color:var(--warn)}
+.v-bad{background:var(--badb);border:2px solid var(--bad)}.v-bad .big{color:var(--bad)}
+.win{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:15px;color:var(--mut);margin-top:10px}
+.win select{height:40px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.card h3{font-size:15px;font-family:Barlow;font-weight:600;color:var(--mut)}
+.card .val{font-family:"Barlow Condensed",Barlow,sans-serif;font-size:38px;font-weight:600;line-height:1.1;display:flex;align-items:center;gap:8px}
+.card .val small{font-size:18px;color:var(--mut);font-weight:500}
+.card p{margin:2px 0 0;font-size:14px;color:var(--mut)}
+.arr{display:inline-block;width:28px;height:28px;flex:none}.arr.sm{width:18px;height:18px;vertical-align:-4px}
+section{margin:28px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;background:var(--card);border-radius:12px}
+th,td{padding:7px 8px;text-align:center;white-space:nowrap;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--mut);font-size:13px;position:sticky;top:0;background:var(--card)}
+td:first-child,th:first-child{position:sticky;left:0;background:var(--card);font-weight:600;z-index:1}
+tr.out td{opacity:.55}
+tr.now td{box-shadow:inset 0 2px 0 var(--acc)}
+td.l1{background:var(--okb)}td.l2{background:var(--warnb)}td.l3{background:var(--badb);font-weight:700}
+.cols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+#tide svg{width:100%;height:220px;display:block}
+.ext{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:10px}
+.ext div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px}
+.ext b{font-family:"Barlow Condensed",Barlow,sans-serif;font-size:22px;display:block}
+.moon{display:flex;gap:16px;align-items:center}
+.moon svg{width:110px;height:110px;flex:none}
+.rows div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.rows div span:first-child{color:var(--mut)}
+.sol{margin-top:12px}
+.sol b{display:block;margin-bottom:4px}
+.tl{position:relative;height:34px;border-radius:8px;background:light-dark(#e7eef0,#16323c);overflow:hidden;margin:6px 0 2px}
+.tl i{position:absolute;top:0;bottom:0}
+.tl .dl{background:light-dark(#fff3c4,#3b3a1f)}
+.tl .mj{background:var(--acc);opacity:.85}
+.tl .mn{background:var(--sea2);opacity:.85}
+.tlx{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}
+.ov{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.ov button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.ov button[aria-pressed=true]{background:var(--sea);color:#fff;border-color:var(--sea)}
+#windy{width:100%;height:min(70vh,520px);border:0;border-radius:14px;background:var(--sea)}
+.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
+.links a{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.links a b{display:block;font-size:17px}
+.links a span{font-size:14px;color:var(--mut)}
+.links a:hover{border-color:var(--acc)}
+.set{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px}
+.set label{display:flex;flex-direction:column;font-size:14px;color:var(--mut);gap:4px}
+.set input,.set select{height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px}
+.note{font-size:14px;color:var(--mut)}
+#msg{padding:14px;border-radius:12px;background:var(--warnb);margin:12px 0}
+#msg:empty{display:none}
+#tabs{display:none}
+#upd{display:block;font-size:13px;color:#9fcbd6;margin-top:2px}
+@media(max-width:820px){
+ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+ header{padding-top:calc(14px + env(safe-area-inset-top))}
+ #tabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--sea);padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px #0004}
+ #tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;color:#cfe7ee;text-decoration:none;font-size:12px;padding:6px 0;min-height:52px;border-radius:10px}
+ #tabs a:active{background:#ffffff1f}
+ #tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ section{margin:22px 0}
+ html{scroll-padding-top:8px}
+}
+@media(max-width:600px){
+ .wrap{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+ header p{display:none}
+ .srch{flex-basis:100%}
+ .bar .btn{flex:1 1 0;padding:0 6px;font-size:15px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .card{padding:11px}
+ .card .val{font-size:28px;gap:4px}.card .val small{font-size:15px}
+ .card h3{font-size:13px}.card p{font-size:13px}
+ .arr{width:22px;height:22px}
+ #verdict{padding:14px;gap:6px}
+ #verdict ul{padding-left:16px;font-size:15px}
+ h2{font-size:24px}
+ th,td{padding:6px 6px}
+ .cols{gap:22px}
+ #windy{height:62vh}
+}
+footer{background:var(--sea);color:#cfe7ee;padding:22px 0;font-size:14px;margin-top:30px}
+@media(max-width:600px){header h1{font-size:32px}#verdict{grid-template-columns:minmax(0,1fr)}#verdict .big{font-size:38px}}
+@media(prefers-reduced-motion:no-preference){.day,.btn,.ov button{transition:background .15s,border-color .15s}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Denize çıkmadan</h1>
+  <p>Rüzgâr, dalga, akıntı, gelgit, hava, ay ve güneş — tek sayfada, seçtiğin nokta için.</p>
+  <div class="bar">
+   <div class="srch">
+    <input id="q" type="search" placeholder="Liman, koy veya şehir ara (ör. Ayvalık, Kaş, Şile)" autocomplete="off" aria-label="Yer ara">
+    <div id="res" hidden></div>
+   </div>
+   <button class="btn" id="gps" type="button">Konumum</button>
+   <button class="btn acc" id="fav" type="button">★ Favori</button>
+   <button class="btn" id="ref" type="button" aria-label="Verileri yenile">Yenile</button>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div id="loc">Bir yer seç ya da “Konumum”a bas.</div>
+ </div>
+</header>
+
+<main class="wrap">
+ <div id="msg"></div>
+ <div id="ozet"></div>
+ <div class="days" id="days" role="group" aria-label="Gün seç"></div>
+
+ <div id="verdict" class="v-warn">
+  <div class="big" id="vbig">Yükleniyor…</div>
+  <div>
+   <div id="vtxt">Tahmin verileri alınıyor.</div>
+   <div class="win">
+    Çıkış <select id="h1"></select> Dönüş <select id="h2"></select>
+    <span id="vlim"></span>
+   </div>
+  </div>
+ </div>
+
+ <div class="grid" id="now"></div>
+
+ <section id="saatlik">
+  <h2 id="htitle">Saatlik tahmin</h2>
+  <div class="scroll"><table id="hourly"></table></div>
+  <p class="note">Renkler senin eşiklerine göre: yeşil uygun, sarı dikkat, kırmızı uygun değil. Rüzgâr yönü “nereden estiği”, akıntı yönü “nereye aktığı”dır.</p>
+ </section>
+
+ <section class="cols" id="yagis">
+  <div>
+   <h2 id="rtitle">Yağmur ve bulut</h2>
+   <div class="card"><svg id="rsvg" role="img" aria-label="Yağış ve bulut grafiği" style="width:100%;height:230px;display:block"></svg>
+    <div class="note" style="display:flex;flex-wrap:wrap;gap:14px;margin-top:6px">
+     <span><i style="display:inline-block;width:12px;height:12px;background:#2f7fd1;border-radius:2px;vertical-align:-1px"></i> Yağış (mm/saat)</span>
+     <span><i style="display:inline-block;width:14px;height:3px;background:#ff6b4a;vertical-align:3px"></i> Yağış ihtimali (%)</span>
+     <span><i style="display:inline-block;width:12px;height:12px;background:#8a9aa3;opacity:.5;border-radius:2px;vertical-align:-1px"></i> Bulut örtüsü (%)</span>
+     <span>Üstteki şerit: bulut katmanları — Y yüksek, O orta, A alçak (koyu = kapalı)</span>
+    </div></div>
+   <div class="ext" id="rnow"></div>
+  </div>
+  <div>
+   <h2>7 günlük yağış</h2>
+   <div class="card"><div class="rows" id="rdays"></div></div>
+   <p class="note">Bulut katmanları: alçak bulut (0–2 km) görüşü ve güneşi en çok kapatan, yağmur getiren katmandır; yüksek bulut (6 km+) genelde ince tüllerdir.</p>
+  </div>
+ </section>
+
+ <section class="cols" id="basinc">
+  <div>
+   <h2>Basınç (deniz seviyesi, dün + 7 gün)</h2>
+   <div class="card"><svg id="psvg" role="img" aria-label="Basınç grafiği" style="width:100%;height:200px;display:block"></svg></div>
+   <p class="note">Turuncu alan seçili gün, kesikli çizgi şu an. Barometre 3 saatte 3 hPa’dan fazla düşüyorsa denizde hava hızla bozabilir.</p>
+  </div>
+  <div>
+   <h2>Basınç özeti</h2>
+   <div class="card"><div class="rows" id="pnow"></div><p id="pyorum" style="margin:10px 0 0"></p></div>
+  </div>
+ </section>
+
+ <section class="cols" id="deniz">
+  <div id="tide">
+   <h2>Gelgit ve deniz seviyesi</h2>
+   <div class="card"><svg id="tsvg" role="img" aria-label="Deniz seviyesi grafiği"></svg></div>
+   <div class="ext" id="text"></div>
+   <p class="note" id="tnote"></p>
+  </div>
+  <div>
+   <h2>Ay ve güneş</h2>
+   <div class="card">
+    <div class="moon"><svg id="msvg" viewBox="0 0 100 100" role="img" aria-label="Ayın evresi"></svg><div id="mtxt"></div></div>
+    <div class="rows" id="astro"></div>
+    <div class="sol" id="sol"></div>
+   </div>
+  </div>
+ </section>
+
+ <section id="harita">
+  <h2>Windy haritası</h2>
+  <div class="ov" id="ov"></div>
+  <iframe id="windy" title="Windy canlı harita" loading="lazy"></iframe>
+  <p class="note">Harita doğrudan Windy.com’dan gelir. Saatlik çizelgeyi görmek için haritadaki noktaya dokun.</p>
+ </section>
+
+ <section>
+  <h2>Aynı noktayı başka kaynaklarda aç</h2>
+  <div class="links" id="links"></div>
+ </section>
+
+ <section id="ayarlar">
+  <h2>Ayarlar</h2>
+  <div class="set">
+   <label>Tekne tipi (hazır eşikler)<select id="preset">
+    <option value="s">Küçük tekne / kayık (&lt; 6 m)</option>
+    <option value="m">Orta tekne (6–9 m)</option>
+    <option value="l">Büyük tekne (&gt; 9 m)</option>
+    <option value="c">Özel</option></select></label>
+   <label>Hava modeli<select id="model">
+    <option value="best_match">En iyi eşleşme (otomatik)</option>
+    <option value="ecmwf_ifs025">ECMWF IFS (Windy’nin varsayılanı)</option>
+    <option value="icon_seamless">DWD ICON (Windguru’da da var)</option>
+    <option value="gfs_seamless">NOAA GFS (Windguru’nun ana modeli)</option>
+    <option value="meteofrance_seamless">Météo-France ARPEGE/AROME</option></select></label>
+   <label>Rüzgâr: dikkat üstü (knot)<input id="w1" type="number" step="1" min="0"></label>
+   <label>Rüzgâr: çıkma üstü (knot)<input id="w2" type="number" step="1" min="0"></label>
+   <label>Hamle: dikkat üstü (knot)<input id="g1" type="number" step="1" min="0"></label>
+   <label>Hamle: çıkma üstü (knot)<input id="g2" type="number" step="1" min="0"></label>
+   <label>Dalga: dikkat üstü (m)<input id="d1" type="number" step="0.1" min="0"></label>
+   <label>Dalga: çıkma üstü (m)<input id="d2" type="number" step="0.1" min="0"></label>
+  </div>
+  <p class="note">Ayarlar bu tarayıcıda saklanır. Eşikler yalnızca yol göstericidir; son karar her zaman kaptanındır.</p>
+ </section>
+</main>
+
+<footer>
+ <div class="wrap">
+  <p><b>Veri kaynakları:</b> Hava ve rüzgâr — Open-Meteo (ECMWF, DWD ICON, NOAA GFS, Météo-France modelleri; Windy ve Windguru da bu modelleri kullanır). Dalga, akıntı, deniz suyu sıcaklığı ve deniz seviyesi — Open-Meteo Marine (ECMWF WAM, Copernicus Marine / CMEMS, Météo-France MFWAM). Gün doğumu/batımı — Open-Meteo. Ay evresi, ay doğuşu/batışı ve solunar saatler — SunCalc astronomik hesabı (cihazda). Harita — Windy.com.</p>
+  <p>Gelgit değerleri model tahminidir, resmî seyir amaçlı tablo değildir. Türkiye kıyılarında gelgit genelde 10–40 cm’dir; deniz seviyesini çoğu zaman rüzgâr ve basınç daha çok etkiler. Çıkmadan önce MGM denizcilik uyarılarını ve Kıyı Emniyeti/VHF anonslarını kontrol et. Acil durumda: 112 · Sahil Güvenlik 158 · VHF kanal 16.</p>
+ </div>
+</footer>
+<nav id="tabs" aria-label="Bölümler">
+ <a href="#ozet"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Özet</a>
+ <a href="#saatlik"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Saatlik</a>
+ <a href="#yagis"><svg viewBox="0 0 24 24"><path d="M7 17a4 4 0 0 1 0-8 6 6 0 0 1 11 2 3 3 0 0 1 0 6z"/></svg>Yağış</a>
+ <a href="#deniz"><svg viewBox="0 0 24 24"><path d="M2 15c3-3 5 3 8 0s5 3 8 0 3-1 4 0M2 10c3-3 5 3 8 0s5 3 8 0 3-1 4 0"/></svg>Deniz</a>
+ <a href="#harita"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg>Harita</a>
+ <a href="#ayarlar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Ayarlar</a>
+</nav>
+
+<script>/*
+ (c) 2011-2015, Vladimir Agafonkin
+ SunCalc is a JavaScript library for calculating sun/moon position and light phases.
+ https://github.com/mourner/suncalc
+*/
+
+(function () { 'use strict';
+
+// shortcuts for easier to read formulas
+
+var PI   = Math.PI,
+    sin  = Math.sin,
+    cos  = Math.cos,
+    tan  = Math.tan,
+    asin = Math.asin,
+    atan = Math.atan2,
+    acos = Math.acos,
+    rad  = PI / 180;
+
+// sun calculations are based on http://aa.quae.nl/en/reken/zonpositie.html formulas
+
+
+// date/time constants and conversions
+
+var dayMs = 1000 * 60 * 60 * 24,
+    J1970 = 2440588,
+    J2000 = 2451545;
+
+function toJulian(date) { return date.valueOf() / dayMs - 0.5 + J1970; }
+function fromJulian(j)  { return new Date((j + 0.5 - J1970) * dayMs); }
+function toDays(date)   { return toJulian(date) - J2000; }
+
+
+// general calculations for position
+
+var e = rad * 23.4397; // obliquity of the Earth
+
+function rightAscension(l, b) { return atan(sin(l) * cos(e) - tan(b) * sin(e), cos(l)); }
+function declination(l, b)    { return asin(sin(b) * cos(e) + cos(b) * sin(e) * sin(l)); }
+
+function azimuth(H, phi, dec)  { return atan(sin(H), cos(H) * sin(phi) - tan(dec) * cos(phi)); }
+function altitude(H, phi, dec) { return asin(sin(phi) * sin(dec) + cos(phi) * cos(dec) * cos(H)); }
+
+function siderealTime(d, lw) { return rad * (280.16 + 360.9856235 * d) - lw; }
+
+function astroRefraction(h) {
+    if (h < 0) // the following formula works for positive altitudes only.
+        h = 0; // if h = -0.08901179 a div/0 would occur.
+
+    // formula 16.4 of "Astronomical Algorithms" 2nd edition by Jean Meeus (Willmann-Bell, Richmond) 1998.
+    // 1.02 / tan(h + 10.26 / (h + 5.10)) h in degrees, result in arc minutes -> converted to rad:
+    return 0.0002967 / Math.tan(h + 0.00312536 / (h + 0.08901179));
+}
+
+// general sun calculations
+
+function solarMeanAnomaly(d) { return rad * (357.5291 + 0.98560028 * d); }
+
+function eclipticLongitude(M) {
+
+    var C = rad * (1.9148 * sin(M) + 0.02 * sin(2 * M) + 0.0003 * sin(3 * M)), // equation of center
+        P = rad * 102.9372; // perihelion of the Earth
+
+    return M + C + P + PI;
+}
+
+function sunCoords(d) {
+
+    var M = solarMeanAnomaly(d),
+        L = eclipticLongitude(M);
+
+    return {
+        dec: declination(L, 0),
+        ra: rightAscension(L, 0)
+    };
+}
+
+
+var SunCalc = {};
+
+
+// calculates sun position for a given date and latitude/longitude
+
+SunCalc.getPosition = function (date, lat, lng) {
+
+    var lw  = rad * -lng,
+        phi = rad * lat,
+        d   = toDays(date),
+
+        c  = sunCoords(d),
+        H  = siderealTime(d, lw) - c.ra;
+
+    return {
+        azimuth: azimuth(H, phi, c.dec),
+        altitude: altitude(H, phi, c.dec)
+    };
+};
+
+
+// sun times configuration (angle, morning name, evening name)
+
+var times = SunCalc.times = [
+    [-0.833, 'sunrise',       'sunset'      ],
+    [  -0.3, 'sunriseEnd',    'sunsetStart' ],
+    [    -6, 'dawn',          'dusk'        ],
+    [   -12, 'nauticalDawn',  'nauticalDusk'],
+    [   -18, 'nightEnd',      'night'       ],
+    [     6, 'goldenHourEnd', 'goldenHour'  ]
+];
+
+// adds a custom time to the times config
+
+SunCalc.addTime = function (angle, riseName, setName) {
+    times.push([angle, riseName, setName]);
+};
+
+
+// calculations for sun times
+
+var J0 = 0.0009;
+
+function julianCycle(d, lw) { return Math.round(d - J0 - lw / (2 * PI)); }
+
+function approxTransit(Ht, lw, n) { return J0 + (Ht + lw) / (2 * PI) + n; }
+function solarTransitJ(ds, M, L)  { return J2000 + ds + 0.0053 * sin(M) - 0.0069 * sin(2 * L); }
+
+function hourAngle(h, phi, d) { return acos((sin(h) - sin(phi) * sin(d)) / (cos(phi) * cos(d))); }
+function observerAngle(height) { return -2.076 * Math.sqrt(height) / 60; }
+
+// returns set time for the given sun altitude
+function getSetJ(h, lw, phi, dec, n, M, L) {
+
+    var w = hourAngle(h, phi, dec),
+        a = approxTransit(w, lw, n);
+    return solarTransitJ(a, M, L);
+}
+
+
+// calculates sun times for a given date, latitude/longitude, and, optionally,
+// the observer height (in meters) relative to the horizon
+
+SunCalc.getTimes = function (date, lat, lng, height) {
+
+    height = height || 0;
+
+    var lw = rad * -lng,
+        phi = rad * lat,
+
+        dh = observerAngle(height),
+
+        d = toDays(date),
+        n = julianCycle(d, lw),
+        ds = approxTransit(0, lw, n),
+
+        M = solarMeanAnomaly(ds),
+        L = eclipticLongitude(M),
+        dec = declination(L, 0),
+
+        Jnoon = solarTransitJ(ds, M, L),
+
+        i, len, time, h0, Jset, Jrise;
+
+
+    var result = {
+        solarNoon: fromJulian(Jnoon),
+        nadir: fromJulian(Jnoon - 0.5)
+    };
+
+    for (i = 0, len = times.length; i < len; i += 1) {
+        time = times[i];
+        h0 = (time[0] + dh) * rad;
+
+        Jset = getSetJ(h0, lw, phi, dec, n, M, L);
+        Jrise = Jnoon - (Jset - Jnoon);
+
+        result[time[1]] = fromJulian(Jrise);
+        result[time[2]] = fromJulian(Jset);
+    }
+
+    return result;
+};
+
+
+// moon calculations, based on http://aa.quae.nl/en/reken/hemelpositie.html formulas
+
+function moonCoords(d) { // geocentric ecliptic coordinates of the moon
+
+    var L = rad * (218.316 + 13.176396 * d), // ecliptic longitude
+        M = rad * (134.963 + 13.064993 * d), // mean anomaly
+        F = rad * (93.272 + 13.229350 * d),  // mean distance
+
+        l  = L + rad * 6.289 * sin(M), // longitude
+        b  = rad * 5.128 * sin(F),     // latitude
+        dt = 385001 - 20905 * cos(M);  // distance to the moon in km
+
+    return {
+        ra: rightAscension(l, b),
+        dec: declination(l, b),
+        dist: dt
+    };
+}
+
+SunCalc.getMoonPosition = function (date, lat, lng) {
+
+    var lw  = rad * -lng,
+        phi = rad * lat,
+        d   = toDays(date),
+
+        c = moonCoords(d),
+        H = siderealTime(d, lw) - c.ra,
+        h = altitude(H, phi, c.dec),
+        // formula 14.1 of "Astronomical Algorithms" 2nd edition by Jean Meeus (Willmann-Bell, Richmond) 1998.
+        pa = atan(sin(H), tan(phi) * cos(c.dec) - sin(c.dec) * cos(H));
+
+    h = h + astroRefraction(h); // altitude correction for refraction
+
+    return {
+        azimuth: azimuth(H, phi, c.dec),
+        altitude: h,
+        distance: c.dist,
+        parallacticAngle: pa
+    };
+};
+
+
+// calculations for illumination parameters of the moon,
+// based on http://idlastro.gsfc.nasa.gov/ftp/pro/astro/mphase.pro formulas and
+// Chapter 48 of "Astronomical Algorithms" 2nd edition by Jean Meeus (Willmann-Bell, Richmond) 1998.
+
+SunCalc.getMoonIllumination = function (date) {
+
+    var d = toDays(date || new Date()),
+        s = sunCoords(d),
+        m = moonCoords(d),
+
+        sdist = 149598000, // distance from Earth to Sun in km
+
+        phi = acos(sin(s.dec) * sin(m.dec) + cos(s.dec) * cos(m.dec) * cos(s.ra - m.ra)),
+        inc = atan(sdist * sin(phi), m.dist - sdist * cos(phi)),
+        angle = atan(cos(s.dec) * sin(s.ra - m.ra), sin(s.dec) * cos(m.dec) -
+                cos(s.dec) * sin(m.dec) * cos(s.ra - m.ra));
+
+    return {
+        fraction: (1 + cos(inc)) / 2,
+        phase: 0.5 + 0.5 * inc * (angle < 0 ? -1 : 1) / Math.PI,
+        angle: angle
+    };
+};
+
+
+function hoursLater(date, h) {
+    return new Date(date.valueOf() + h * dayMs / 24);
+}
+
+// calculations for moon rise/set times are based on http://www.stargazing.net/kepler/moonrise.html article
+
+SunCalc.getMoonTimes = function (date, lat, lng, inUTC) {
+    var t = new Date(date);
+    if (inUTC) t.setUTCHours(0, 0, 0, 0);
+    else t.setHours(0, 0, 0, 0);
+
+    var hc = 0.133 * rad,
+        h0 = SunCalc.getMoonPosition(t, lat, lng).altitude - hc,
+        h1, h2, rise, set, a, b, xe, ye, d, roots, x1, x2, dx;
+
+    // go in 2-hour chunks, each time seeing if a 3-point quadratic curve crosses zero (which means rise or set)
+    for (var i = 1; i <= 24; i += 2) {
+        h1 = SunCalc.getMoonPosition(hoursLater(t, i), lat, lng).altitude - hc;
+        h2 = SunCalc.getMoonPosition(hoursLater(t, i + 1), lat, lng).altitude - hc;
+
+        a = (h0 + h2) / 2 - h1;
+        b = (h2 - h0) / 2;
+        xe = -b / (2 * a);
+        ye = (a * xe + b) * xe + h1;
+        d = b * b - 4 * a * h1;
+        roots = 0;
+
+        if (d >= 0) {
+            dx = Math.sqrt(d) / (Math.abs(a) * 2);
+            x1 = xe - dx;
+            x2 = xe + dx;
+            if (Math.abs(x1) <= 1) roots++;
+            if (Math.abs(x2) <= 1) roots++;
+            if (x1 < -1) x1 = x2;
+        }
+
+        if (roots === 1) {
+            if (h0 < 0) rise = i + x1;
+            else set = i + x1;
+
+        } else if (roots === 2) {
+            rise = i + (ye < 0 ? x2 : x1);
+            set = i + (ye < 0 ? x1 : x2);
+        }
+
+        if (rise && set) break;
+
+        h0 = h2;
+    }
+
+    var result = {};
+
+    if (rise) result.rise = hoursLater(t, rise);
+    if (set) result.set = hoursLater(t, set);
+
+    if (!rise && !set) result[ye > 0 ? 'alwaysUp' : 'alwaysDown'] = true;
+
+    return result;
+};
+
+
+// export as Node module / AMD module / browser variable
+if (typeof exports === 'object' && typeof module !== 'undefined') module.exports = SunCalc;
+else if (typeof define === 'function' && define.amd) define(SunCalc);
+else window.SunCalc = SunCalc;
+
+}());
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const st={get(k,d){try{const v=localStorage.getItem('dc_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('dc_'+k,JSON.stringify(v))}catch(e){}}};
+
+const PRE={s:[10,15,14,20,0.5,1.0],m:[14,20,18,27,0.8,1.5],l:[18,25,24,32,1.2,2.0]};
+const TH=['w1','w2','g1','g2','d1','d2'];
+let cfg=st.get('cfg',{preset:'s',model:'best_match',lim:PRE.s,h1:6,h2:14});
+let favs=st.get('favs',[]);
+let place=st.get('place',null);
+let W=null,M=null,dayIdx=0,overlay='wind';
+
+/* ---- helpers ---- */
+const DIR16=['K','KKD','KD','DKD','D','DGD','GD','GGD','G','GGB','GB','BGB','B','BKB','KB','KKB'];
+const WIND8=['Yıldız','Poyraz','Gündoğusu','Keşişleme','Kıble','Lodos','Günbatısı','Karayel'];
+const d16=a=>a==null?'':DIR16[Math.round(((a%360)+360)%360/22.5)%16];
+const w8=a=>a==null?'':WIND8[Math.round(((a%360)+360)%360/45)%8];
+const BF=[1,4,7,11,17,22,28,34,41,48,56,64];
+const bft=k=>{let b=0;while(b<12&&k>=BF[b])b++;return b};
+const BFN=['Sakin','Esinti','Hafif','Tatlı','Mutedil','Sert','Kuvvetli','Fırtınamsı','Fırtına','Kuvvetli fırtına','Tam fırtına','Şiddetli fırtına','Kasırga'];
+const WMO={0:'Açık',1:'Az bulutlu',2:'Parçalı bulutlu',3:'Kapalı',45:'Sis',48:'Kırağılı sis',51:'Hafif çisenti',53:'Çisenti',55:'Yoğun çisenti',56:'Donan çisenti',57:'Donan çisenti',61:'Hafif yağmur',63:'Yağmur',65:'Kuvvetli yağmur',66:'Donan yağmur',67:'Donan yağmur',71:'Hafif kar',73:'Kar',75:'Yoğun kar',77:'Kar taneleri',80:'Hafif sağanak',81:'Sağanak',82:'Şiddetli sağanak',85:'Kar sağanağı',86:'Yoğun kar sağanağı',95:'Gök gürültülü fırtına',96:'Dolu ile fırtına',99:'Şiddetli dolulu fırtına'};
+const f1=v=>v==null||isNaN(v)?'—':(Math.round(v*10)/10).toLocaleString('tr-TR');
+const f0=v=>v==null||isNaN(v)?'—':Math.round(v).toLocaleString('tr-TR');
+const arrow=(deg,to)=>deg==null?'':`<svg class="arr" viewBox="0 0 24 24" style="transform:rotate(${to?deg:deg+180}deg)"><path d="M12 2l6 18-6-4-6 4z" fill="currentColor"/></svg>`;
+const hm=s=>s?s.slice(11,16):'—';
+const GUN=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
+const AY=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+const dlabel=s=>{const d=new Date(s+'T12:00:00Z');return {g:GUN[d.getUTCDay()],t:d.getUTCDate()+' '+AY[d.getUTCMonth()]}};
+// location-local naive ISO <-> real Date
+const off=()=>W?W.utc_offset_seconds*1000:0;
+const toReal=s=>new Date(Date.parse(s+(s.length<=16?':00':'')+'Z')-off());
+const toLoc=d=>new Date(d.getTime()+off()).toISOString().slice(0,16);
+const nowLoc=()=>toLoc(new Date());
+
+/* ---- settings UI ---- */
+function initSettings(){
+ const hs=[...Array(24).keys()].map(h=>`<option value="${h}">${String(h).padStart(2,'0')}:00</option>`).join('');
+ $('#h1').innerHTML=hs;$('#h2').innerHTML=hs+'<option value="24">24:00</option>';
+ $('#h1').value=cfg.h1;$('#h2').value=cfg.h2;$('#preset').value=cfg.preset;$('#model').value=cfg.model;
+ TH.forEach((k,i)=>$('#'+k).value=cfg.lim[i]);
+ $('#preset').onchange=e=>{cfg.preset=e.target.value;if(PRE[cfg.preset]){cfg.lim=[...PRE[cfg.preset]];TH.forEach((k,i)=>$('#'+k).value=cfg.lim[i])}save();render()};
+ TH.forEach((k,i)=>$('#'+k).oninput=e=>{const v=parseFloat(e.target.value);if(!isNaN(v)){cfg.lim[i]=v;cfg.preset='c';$('#preset').value='c';save();render()}});
+ $('#model').onchange=e=>{cfg.model=e.target.value;save();load()};
+ $('#h1').onchange=e=>{cfg.h1=+e.target.value;save();render()};
+ $('#h2').onchange=e=>{cfg.h2=+e.target.value;save();render()};
+}
+const save=()=>st.set('cfg',cfg);
+
+/* ---- search / location ---- */
+let tq;
+$('#q').addEventListener('input',e=>{clearTimeout(tq);const q=e.target.value.trim();if(q.length<2){$('#res').hidden=true;return}tq=setTimeout(()=>search(q),300)});
+$('#q').addEventListener('keydown',e=>{if(e.key==='Escape')$('#res').hidden=true});
+document.addEventListener('click',e=>{if(!e.target.closest('.srch'))$('#res').hidden=true});
+async function search(q){
+ try{
+  const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=8&language=tr&format=json&name='+encodeURIComponent(q));
+  const j=await r.json();const L=j.results||[];
+  $('#res').innerHTML=L.length?L.map((p,i)=>`<button type="button" data-i="${i}">${esc(p.name)}<small style="color:#5a7480"> — ${esc([p.admin2,p.admin1,p.country].filter(Boolean).join(', '))}</small></button>`).join(''):'<div style="padding:12px 14px">Sonuç yok</div>';
+  $('#res').hidden=false;
+  $('#res').querySelectorAll('button').forEach(b=>b.onclick=()=>{const p=L[+b.dataset.i];setPlace({name:p.name,sub:[p.admin1,p.country].filter(Boolean).join(', '),lat:p.latitude,lon:p.longitude});$('#res').hidden=true;$('#q').value=''});
+ }catch(e){$('#res').innerHTML='<div style="padding:12px 14px">Arama yapılamadı (internet?)</div>';$('#res').hidden=false}
+}
+$('#gps').onclick=()=>{
+ if(!navigator.geolocation){msg('Bu tarayıcı konum vermiyor; yeri aramadan seç.');return}
+ $('#gps').textContent='Bulunuyor…';
+ navigator.geolocation.getCurrentPosition(p=>{$('#gps').textContent='Konumum';setPlace({name:'Konumum',sub:p.coords.latitude.toFixed(3)+', '+p.coords.longitude.toFixed(3),lat:p.coords.latitude,lon:p.coords.longitude})},
+  ()=>{$('#gps').textContent='Konumum';msg(location.protocol==='https:'?'Konum izni verilmedi. Telefon ayarlarından tarayıcıya konum izni ver ya da yer adını ara.':'Konum yalnızca sayfa bir internet adresinden (https) açıldığında çalışır. Şimdilik yer adını arayarak seç.')},{enableHighAccuracy:true,timeout:15000});
+};
+$('#fav').onclick=()=>{if(!place)return;if(!favs.some(f=>f.lat===place.lat&&f.lon===place.lon)){favs.push(place);st.set('favs',favs);chips()}};
+function chips(){
+ $('#chips').innerHTML=favs.map((f,i)=>`<button type="button" class="chip" data-i="${i}"><b>${esc(f.name)}</b><span data-x="${i}" aria-label="Sil">✕</span></button>`).join('');
+ $('#chips').querySelectorAll('.chip').forEach(c=>c.onclick=e=>{const x=e.target.closest('[data-x]');if(x){favs.splice(+x.dataset.x,1);st.set('favs',favs);chips();return}setPlace(favs[+c.dataset.i])});
+}
+function setPlace(p){place=p;st.set('place',p);dayIdx=0;load()}
+function msg(t){$('#msg').textContent=t||''}
+let lastAt=0;
+const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'az önce':m<60?m+' dk önce':m<1440?Math.round(m/60)+' saat önce':Math.round(m/1440)+' gün önce'};
+function upd(){const e=$('#upd');if(e&&lastAt)e.textContent='Güncellendi: '+ago(lastAt)}
+$('#ref').onclick=()=>load();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(lastAt&&Date.now()-lastAt>30*60000)load();else upd()}});
+setInterval(upd,60000);
+
+/* ---- load data ---- */
+async function load(){
+ if(!place)return;
+ msg('');
+ $('#loc').innerHTML=`<strong>${esc(place.name)}</strong>${esc(place.sub||'')} · ${place.lat.toFixed(3)}, ${place.lon.toFixed(3)}<span id="upd"></span>`;
+ $('#vbig').textContent='Yükleniyor…';$('#vtxt').textContent='Tahmin verileri alınıyor.';
+ const ll=`latitude=${place.lat}&longitude=${place.lon}`;
+ const fu=`https://api.open-meteo.com/v1/forecast?${ll}&timezone=auto&forecast_days=7&past_days=1&wind_speed_unit=kn&models=${cfg.model}`+
+  '&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,visibility,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl'+
+  '&daily=sunrise,sunset,weather_code,temperature_2m_max,temperature_2m_min,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,precipitation_sum,precipitation_hours,precipitation_probability_max,uv_index_max'+
+  '&current=temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,weather_code,pressure_msl';
+ const mu=`https://marine-api.open-meteo.com/v1/marine?${ll}&timezone=auto&forecast_days=7&cell_selection=sea`+
+  '&hourly=wave_height,wave_direction,wave_period,wind_wave_height,swell_wave_height,swell_wave_direction,swell_wave_period,sea_surface_temperature,ocean_current_velocity,ocean_current_direction,sea_level_height_msl';
+ try{
+  const [a,b]=await Promise.all([fetch(fu).then(r=>r.json()),fetch(mu).then(r=>r.json()).catch(()=>null)]);
+  if(a.error)throw new Error(a.reason);
+  for(const k in a.daily)a.daily[k]=a.daily[k].slice(1);
+  W=a;M=(b&&!b.error)?b:null;
+  st.set('cache',{key:place.lat+','+place.lon+','+cfg.model,at:Date.now(),W,M});
+  lastAt=Date.now();upd();
+  if(!M)msg('Bu nokta için deniz (dalga/akıntı/gelgit) verisi alınamadı. Kıyıya daha yakın bir nokta seçmeyi dene.');
+  render();windy();links();
+ }catch(e){
+  const c=st.get('cache',null);
+  if(c&&c.key===place.lat+','+place.lon+','+cfg.model){W=c.W;M=c.M;lastAt=c.at;render();links();upd();
+   msg('İnternet yok: '+ago(c.at)+' indirilen kayıtlı tahmin gösteriliyor. Bağlantı gelince “Yenile”ye bas.');return}
+  $('#vbig').textContent='Veri yok';$('#verdict').className='v-warn';
+  $('#vtxt').textContent='Tahmin alınamadı. İnternet bağlantını kontrol et. ('+(e.message||e)+')';
+ }
+}
+
+/* ---- level per hour ---- */
+function lvl(v,a,b){if(v==null||isNaN(v))return 0;return v>b?3:v>a?2:1}
+function hourData(i){
+ const h=W.hourly,t=h.time[i];
+ let mi=-1;if(M){mi=M.hourly.time.indexOf(t)}
+ const m=k=>mi>=0?M.hourly[k][mi]:null;
+ let cur=m('ocean_current_velocity');const cu=M&&M.hourly_units.ocean_current_velocity||'';
+ if(cur!=null){if(/km/.test(cu))cur/=1.852;else if(/m\/s/.test(cu))cur*=1.94384}
+ return{t,ws:h.wind_speed_10m[i],wd:h.wind_direction_10m[i],wg:h.wind_gusts_10m[i],tp:h.temperature_2m[i],pp:h.precipitation_probability[i],pr:h.precipitation[i],wc:h.weather_code[i],cc:h.cloud_cover[i],cl:h.cloud_cover_low?.[i],cm:h.cloud_cover_mid?.[i],ch:h.cloud_cover_high?.[i],vis:h.visibility[i],ps:h.pressure_msl[i],
+  hs:m('wave_height'),hd:m('wave_direction'),per:m('wave_period'),sw:m('swell_wave_height'),swd:m('swell_wave_direction'),swp:m('swell_wave_period'),ww:m('wind_wave_height'),sst:m('sea_surface_temperature'),cv:cur,cd:m('ocean_current_direction'),sl:m('sea_level_height_msl')};
+}
+
+/* ---- render ---- */
+function render(){
+ if(!W)return;
+ const days=W.daily.time;
+ // day buttons
+ $('#days').innerHTML=days.map((d,i)=>{const l=dlabel(d),v=dayVerdict(i).level;const c=['var(--mut)','var(--ok)','var(--warn)','var(--bad)'][v];
+  return `<button type="button" class="day" aria-pressed="${i===dayIdx}" data-i="${i}"><i style="background:${c}"></i><b>${i===0?'Bugün':i===1?'Yarın':l.g}</b><small>${l.t}${W.daily.precipitation_sum[i]>=0.5?' · ☂ '+f1(W.daily.precipitation_sum[i])+' mm':''} · ${f0(W.daily.wind_speed_10m_max[i])}–${f0(W.daily.wind_gusts_10m_max[i])} kn</small></button>`}).join('');
+ $('#days').querySelectorAll('.day').forEach(b=>b.onclick=()=>{dayIdx=+b.dataset.i;render()});
+ verdict();nowCards();hourly();pressure();rain();tide();astro();
+}
+
+function dayHours(i){const d=W.daily.time[i];return W.hourly.time.map((t,k)=>t.startsWith(d)?k:-1).filter(k=>k>=0)}
+function dayVerdict(i){
+ const lim=cfg.lim,d=W.daily.time[i];
+ const ks=dayHours(i).filter(k=>{const h=+W.hourly.time[k].slice(11,13);return h>=cfg.h1&&h<Math.max(cfg.h2,cfg.h1+1)});
+ const isToday=i===0,nl=nowLoc();
+ const use=ks.filter(k=>!isToday||W.hourly.time[k]>=nl.slice(0,13));
+ const H=(use.length?use:ks).map(hourData);
+ if(!H.length)return{level:0,r:[]};
+ const mx=k=>Math.max(...H.map(h=>h[k]??-1));
+ const ws=mx('ws'),wg=mx('wg'),hs=M?mx('hs'):null,pp=mx('pp');
+ const thunder=H.some(h=>h.wc>=95),fog=H.some(h=>h.vis!=null&&h.vis<1000),rainH=H.some(h=>h.pr>=2);
+ const p0=H[0].ps,p1=H[H.length-1].ps;
+ let level=Math.max(lvl(ws,lim[0],lim[1]),lvl(wg,lim[2],lim[3]),hs!=null&&hs>=0?lvl(hs,lim[4],lim[5]):1);
+ const r=[];
+ const whr=H.find(h=>h.ws===ws);
+ r.push(`En kuvvetli rüzgâr <b>${f0(ws)} kn</b> (Bofor ${bft(ws)}, ${BFN[bft(ws)].toLowerCase()}), ${w8(whr.wd)} ${d16(whr.wd)} · saat ${hm(whr.t)}`);
+ r.push(`En sert hamle <b>${f0(wg)} kn</b>`);
+ if(hs!=null&&hs>=0)r.push(`En yüksek dalga <b>${f1(hs)} m</b>`);
+ if(thunder){level=3;r.push('<b>Gök gürültülü fırtına</b> bekleniyor')}
+ if(fog){level=Math.max(level,2);r.push('<b>Sis</b> — görüş 1 km’nin altına düşebilir')}
+ if(rainH)r.push(`Yağış ihtimali en çok %${f0(pp)}`);
+ if(p0&&p1&&p0-p1>=3){level=Math.max(level,2);r.push(`Basınç düşüyor (${f0(p0)}→${f0(p1)} hPa): hava bozabilir`)}
+ return{level,r,ws,wg,hs};
+}
+function verdict(){
+ const v=dayVerdict(dayIdx);
+ const T=['Veri yok','Uygun','Dikkatli ol','Çıkma'];
+ const C=['v-warn','v-ok','v-warn','v-bad'];
+ $('#verdict').className=C[v.level];
+ $('#vbig').textContent=T[v.level];
+ const l=dlabel(W.daily.time[dayIdx]);
+ $('#vtxt').innerHTML=`<b>${dayIdx===0?'Bugün':dayIdx===1?'Yarın':l.g} ${l.t}</b>, seçtiğin saatler için:<ul>${v.r.map(x=>'<li>'+x+'</li>').join('')}</ul>`;
+ $('#vlim').textContent=`Eşikler: rüzgâr ${cfg.lim[0]}/${cfg.lim[1]} kn · hamle ${cfg.lim[2]}/${cfg.lim[3]} kn · dalga ${f1(cfg.lim[4])}/${f1(cfg.lim[5])} m`;
+}
+function nowCards(){
+ // "now" on today, otherwise the start hour of chosen window
+ let k;const ks=dayHours(dayIdx);
+ if(dayIdx===0){const n=nowLoc().slice(0,13);k=W.hourly.time.findIndex(t=>t.slice(0,13)===n);if(k<0)k=ks[0]}
+ else k=ks.find(x=>+W.hourly.time[x].slice(11,13)===cfg.h1)??ks[0];
+ const h=hourData(k),lab=dayIdx===0?'Şu an':'Saat '+hm(h.t);
+ const p3=k>=3?W.hourly.pressure_msl[k-3]:null,pt=p3?h.ps-p3:null;
+ const nx=nextExt(h.t);
+ const C=[
+  [`Rüzgâr · ${lab}`,`${arrow(h.wd)}${f0(h.ws)}<small>kn</small>`,`${w8(h.wd)} (${d16(h.wd)}, ${f0(h.wd)}°) · Bofor ${bft(h.ws)} ${BFN[bft(h.ws)].toLowerCase()}`],
+  ['Hamle',`${f0(h.wg)}<small>kn</small>`,`${f0(h.wg*0.514)} m/s · ${f0(h.wg*1.852)} km/s`],
+  ['Dalga',`${h.hs!=null?arrow(h.hd):''}${f1(h.hs)}<small>m</small>`,h.hs!=null?`${f1(h.per)} sn periyot · rüzgâr dalgası ${f1(h.ww)} m`:'Deniz verisi yok'],
+  ['Soluğan (swell)',`${h.sw!=null?arrow(h.swd):''}${f1(h.sw)}<small>m</small>`,h.sw!=null?`${d16(h.swd)} yönünden · ${f1(h.swp)} sn`:'—'],
+  ['Akıntı',`${h.cv!=null?arrow(h.cd,true):''}${f1(h.cv)}<small>kn</small>`,h.cv!=null?`${d16(h.cd)} yönüne akıyor · ${f0(h.cv*51.4)} cm/s`:'Bu noktada akıntı verisi yok'],
+  ['Gelgit',nx?`${nx.type==='Y'?'↑':'↓'}<small>${nx.type==='Y'?'yükseliyor':'alçalıyor'}</small>`:'—',nx?`Sonraki ${nx.type==='Y'?'yüksek su':'alçak su'} ${hm(nx.t)} (${f0(nx.v*100)} cm)`:'Deniz seviyesi verisi yok'],
+  ['Hava',`${f0(h.tp)}<small>°C</small>`,`${WMO[h.wc]||''} · bulut %${f0(h.cc)} · yağış %${f0(h.pp)}`],
+  ['Deniz suyu',`${f1(h.sst)}<small>°C</small>`,h.vis!=null?`Görüş ${h.vis>=10000?'10+ km':f1(h.vis/1000)+' km'}`:''],
+  ['Basınç',`${f0(h.ps)}<small>hPa</small>`,pt==null?'':pt<=-1?`3 saatte ${f1(pt)} hPa — düşüyor`:pt>=1?`3 saatte +${f1(pt)} hPa — yükseliyor`:'Durağan'],
+ ];
+ $('#now').innerHTML=C.map(c=>`<div class="card"><h3>${c[0]}</h3><div class="val">${c[1]}</div><p>${c[2]}</p></div>`).join('');
+}
+function rain(){
+ const svg=$('#rsvg'),ks=dayHours(dayIdx),H=ks.map(hourData);if(!H.length)return;
+ const l=dlabel(W.daily.time[dayIdx]);
+ $('#rtitle').textContent=`Yağmur ve bulut — ${dayIdx===0?'bugün':dayIdx===1?'yarın':l.g} ${l.t}`;
+ const w=svg.clientWidth||600,h=230,pl=36,pr=36,pt=12,pb=26,cw=(w-pl-pr)/24;
+ const top=pt+40,ih=h-top-pb;
+ const mxr=Math.max(2,...H.map(x=>x.pr||0));
+ const X=i=>pl+cw*i,Yr=v=>top+ih*(1-v/mxr),Yp=v=>top+ih*(1-v/100);
+ let g='';
+ // cloud strip (3 layers)
+ [['ch','Yüksek'],['cm','Orta'],['cl','Alçak']].forEach((c,j)=>{g+=`<text x="${pl-4}" y="${pt+j*12+10}" font-size="10" text-anchor="end" fill="currentColor" opacity=".6">${c[1][0]}</text>`;
+  H.forEach((x,i)=>{const v=x[c[0]]??x.cc;g+=`<rect x="${X(i)}" y="${pt+j*12+1}" width="${cw+0.5}" height="11" fill="#8a9aa3" opacity="${((v||0)/100*0.85).toFixed(2)}"/>`})});
+ for(let i=0;i<=24;i+=3)g+=`<line x1="${X(i)}" x2="${X(i)}" y1="${top}" y2="${h-pb}" stroke="currentColor" opacity=".1"/><text x="${X(i)}" y="${h-8}" font-size="12" text-anchor="middle" fill="currentColor" opacity=".7">${String(i).padStart(2,'0')}</text>`;
+ // cloud total area
+ const ca=H.map((x,i)=>`${i?'L':'M'}${(X(i)+cw/2).toFixed(1)} ${Yp(x.cc||0).toFixed(1)}`).join(' ');
+ g+=`<path d="${ca} L${X(H.length-1)+cw/2} ${h-pb} L${X(0)+cw/2} ${h-pb}Z" fill="#8a9aa3" opacity=".22"/>`;
+ // window highlight
+ g+=`<rect x="${X(cfg.h1)}" y="${top}" width="${X(Math.min(24,cfg.h2))-X(cfg.h1)}" height="${ih}" fill="none" stroke="#ff6b4a" stroke-opacity=".5" stroke-dasharray="3 3"/>`;
+ H.forEach((x,i)=>{if(x.pr>0)g+=`<rect x="${X(i)+cw*0.15}" y="${Yr(x.pr)}" width="${cw*0.7}" height="${h-pb-Yr(x.pr)}" fill="#2f7fd1" rx="2"/>`});
+ const pl2=H.map((x,i)=>`${i?'L':'M'}${(X(i)+cw/2).toFixed(1)} ${Yp(x.pp||0).toFixed(1)}`).join(' ');
+ g+=`<path d="${pl2}" fill="none" stroke="#ff6b4a" stroke-width="2"/>`;
+ g+=`<text x="${pl-4}" y="${top+10}" font-size="11" text-anchor="end" fill="#2f7fd1">${f1(mxr)}</text><text x="${pl-4}" y="${h-pb}" font-size="11" text-anchor="end" fill="#2f7fd1">0</text><text x="${w-pr+4}" y="${top+10}" font-size="11" fill="#ff6b4a">100%</text><text x="${w-pr+4}" y="${h-pb}" font-size="11" fill="#ff6b4a">0%</text>`;
+ if(dayIdx===0){const nx=(Date.now()-toReal(W.daily.time[0]+'T00:00'))/3600000;if(nx>=0&&nx<=24)g+=`<line x1="${X(nx)}" x2="${X(nx)}" y1="${pt}" y2="${h-pb}" stroke="#ff6b4a" stroke-width="2" stroke-dasharray="4 3"/>`}
+ svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.innerHTML=g;
+ // window summary
+ const WH=H.filter(x=>{const hr=+x.t.slice(11,13);return hr>=cfg.h1&&hr<cfg.h2});
+ const S=WH.length?WH:H,sum=S.reduce((a,x)=>a+(x.pr||0),0),wet=S.filter(x=>x.pr>=0.1).length;
+ const avg=k=>S.reduce((a,x)=>a+(x[k]??0),0)/S.length;
+ const first=S.find(x=>x.pr>=0.1),pmax=Math.max(...S.map(x=>x.pp||0));
+ $('#rnow').innerHTML=[
+  ['Seçili saatlerde yağış',f1(sum)+' mm',wet?wet+' saat yağışlı':'Yağış beklenmiyor'],
+  ['En yüksek ihtimal','%'+f0(pmax),first?'İlk yağış '+hm(first.t):''],
+  ['Ortalama bulut','%'+f0(avg('cc')),'Alçak %'+f0(avg('cl'))+' · orta %'+f0(avg('cm'))+' · yüksek %'+f0(avg('ch'))],
+  ['Gün toplamı',f1(W.daily.precipitation_sum[dayIdx])+' mm',f0(W.daily.precipitation_hours?.[dayIdx])+' saat yağış'],
+ ].map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b>${x[2]}</div>`).join('');
+ // 7 days
+ $('#rdays').innerHTML=W.daily.time.map((d,i)=>{const l=dlabel(d),ps=W.daily.precipitation_sum[i]||0,pp=W.daily.precipitation_probability_max?.[i];
+  const hs=dayHours(i).map(k=>W.hourly.cloud_cover[k]).filter(v=>v!=null),cc=hs.length?hs.reduce((a,b)=>a+b,0)/hs.length:null;
+  const bar=`<span style="display:inline-block;width:60px;height:8px;border-radius:4px;background:light-dark(#e7eef0,#16323c);vertical-align:1px;margin-right:6px;overflow:hidden"><span style="display:block;height:100%;width:${Math.min(100,ps*5)}%;background:#2f7fd1"></span></span>`;
+  return `<div style="${i===dayIdx?'font-weight:600':''}"><span>${i===0?'Bugün':i===1?'Yarın':l.g} ${l.t}<small style="display:block;font-size:13px">${esc(WMO[W.daily.weather_code[i]]||'')}</small></span><b style="font-weight:500;white-space:nowrap;align-self:center">${bar}${f1(ps)} mm · %${f0(pp)} · ☁ %${f0(cc)}</b></div>`}).join('');
+}
+function pcell(h){
+ const k=W.hourly.time.indexOf(h.t),p3=k>=3?W.hourly.pressure_msl[k-3]:null,d=p3!=null&&h.ps!=null?h.ps-p3:null;
+ const c=d==null?'':d<=-3?'l3':d<=-1.5?'l2':'';
+ const a=d==null?'':d<=-0.5?'↓':d>=0.5?'↑':'→';
+ return `<td class="${c}">${f0(h.ps)} <small>${a}${d==null?'':(d>0?'+':'')+f1(d)}</small></td>`;
+}
+function pressure(){
+ const svg=$('#psvg'),T=W.hourly.time,V=W.hourly.pressure_msl;
+ const pts=V.map((v,i)=>({x:i,y:v})).filter(p=>p.y!=null);if(!pts.length){svg.innerHTML='';return}
+ const w=svg.clientWidth||600,h=200,pl=44,pr=10,pt=16,pb=26,n=T.length-1;
+ const ys=pts.map(p=>p.y),mn=Math.min(...ys),mx=Math.max(...ys),pad=Math.max(1,(mx-mn)*0.15),y0=mn-pad,y1=mx+pad;
+ const X=x=>pl+(w-pl-pr)*x/n,Y=y=>pt+(h-pt-pb)*(1-(y-y0)/(y1-y0));
+ const ks=dayHours(dayIdx);
+ let g=`<rect x="${X(ks[0])}" y="${pt}" width="${X(ks[ks.length-1])-X(ks[0])}" height="${h-pt-pb}" fill="#ff6b4a" opacity=".1"/>`;
+ W.daily.time.forEach((d,i)=>{const k=T.indexOf(d+'T00:00');if(k<0)return;const l=dlabel(d);g+=`<line x1="${X(k)}" x2="${X(k)}" y1="${pt}" y2="${h-pb}" stroke="currentColor" opacity=".15"/><text x="${X(k)+4}" y="${h-8}" font-size="12" fill="currentColor" opacity=".7">${l.g} ${l.t.split(' ')[0]}</text>`});
+ const st=Math.max(1,Math.round((y1-y0)/4));
+ for(let v=Math.ceil(y0/st)*st;v<=y1;v+=st)g+=`<line x1="${pl}" x2="${w-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".08"/><text x="${pl-6}" y="${Y(v)+4}" font-size="12" text-anchor="end" fill="currentColor" opacity=".7">${v}</text>`;
+ if(1013>y0&&1013<y1)g+=`<line x1="${pl}" x2="${w-pr}" y1="${Y(1013)}" y2="${Y(1013)}" stroke="currentColor" opacity=".35" stroke-dasharray="2 4"/><text x="${w-pr}" y="${Y(1013)-4}" font-size="11" text-anchor="end" fill="currentColor" opacity=".6">1013 normal</text>`;
+ const path=pts.map((p,i)=>(i?'L':'M')+X(p.x).toFixed(1)+' '+Y(p.y).toFixed(1)).join(' ');
+ const nl=nowLoc().slice(0,13),kn=T.findIndex(t=>t.slice(0,13)===nl);
+ let nw='';if(kn>=0)nw=`<line x1="${X(kn)}" x2="${X(kn)}" y1="${pt}" y2="${h-pb}" stroke="#ff6b4a" stroke-width="2" stroke-dasharray="4 3"/><circle cx="${X(kn)}" cy="${Y(V[kn])}" r="4" fill="#ff6b4a"/>`;
+ svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+ svg.innerHTML=g+`<path d="${path}" fill="none" stroke="#0f8fa8" stroke-width="2.5"/>`+nw;
+ // summary
+ const k0=dayIdx===0&&kn>=0?kn:(ks.find(x=>+T[x].slice(11,13)===cfg.h1)??ks[0]);
+ const at=k=>k>=0&&k<V.length?V[k]:null,c=at(k0),d3=at(k0-3)!=null?c-at(k0-3):null,d24=at(k0-24)!=null?c-at(k0-24):null,n12=at(k0+12)!=null?at(k0+12)-c:null;
+ const dv=V.filter((v,i)=>ks.includes(i));
+ const sg=x=>x==null?'—':(x>0?'+':'')+f1(x)+' hPa';
+ let yorum=c<1000?'Alçak basınç: rüzgârlı, kararsız hava.':c<1008?'Ortalamanın altında basınç.':c>1022?'Yüksek basınç: genelde sakin, açık hava.':'Normal basınç düzeyi.';
+ if(d3!=null&&d3<=-3)yorum+=' <b style="color:var(--bad)">Hızlı düşüş (3 saatte 3 hPa+): rüzgâr ve fırtına riski artıyor.</b>';
+ else if(d3!=null&&d3<=-1.5)yorum+=' <b style="color:var(--warn)">Basınç düşüyor: hava bozmaya başlayabilir.</b>';
+ else if(n12!=null&&n12<=-5)yorum+=' <b style="color:var(--warn)">Önümüzdeki 12 saatte belirgin düşüş bekleniyor.</b>';
+ else if(d3!=null&&d3>=1.5)yorum+=' Basınç yükseliyor: hava genelde düzelir (yükselişin başında rüzgâr sertleşebilir).';
+ $('#pnow').innerHTML=[
+  [dayIdx===0?'Şu an':'Saat '+hm(T[k0]),f0(c)+' hPa'],['Son 3 saat',sg(d3)],['Son 24 saat',sg(d24)],['Sonraki 12 saat',sg(n12)],
+  ['Gün içi en düşük / en yüksek',f0(Math.min(...dv))+' / '+f0(Math.max(...dv))+' hPa'],['inHg / mmHg',(c*0.02953).toFixed(2).replace('.',',')+' · '+f0(c*0.75006)]
+ ].map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join('');
+ $('#pyorum').innerHTML=yorum;
+}
+function hourly(){
+ const lim=cfg.lim,nl=nowLoc().slice(0,13);
+ const l=dlabel(W.daily.time[dayIdx]);
+ $('#htitle').textContent=`Saatlik tahmin — ${dayIdx===0?'bugün':dayIdx===1?'yarın':l.g} ${l.t}`;
+ const rows=dayHours(dayIdx).map(hourData).map(h=>{
+  const hr=+h.t.slice(11,13),inW=hr>=cfg.h1&&hr<cfg.h2;
+  return `<tr class="${inW?'':'out'} ${h.t.slice(0,13)===nl?'now':''}"><td>${hm(h.t)}</td>
+  <td class="l${lvl(h.ws,lim[0],lim[1])}">${arrow(h.wd).replace('class="arr"','class="arr sm"')} ${f0(h.ws)} <small>${d16(h.wd)}</small></td>
+  <td class="l${lvl(h.wg,lim[2],lim[3])}">${f0(h.wg)}</td>
+  <td class="${h.hs!=null?'l'+lvl(h.hs,lim[4],lim[5]):''}">${f1(h.hs)}</td>
+  <td>${f1(h.per)}</td><td>${h.cv!=null?f1(h.cv)+' <small>→'+d16(h.cd)+'</small>':'—'}</td>
+  <td>${h.sl!=null?f0(h.sl*100):'—'}</td>${pcell(h)}<td class="${h.pp>=60?'l2':''}">${f0(h.pp)}%</td><td class="${h.pr>=5?'l3':h.pr>=1?'l2':''}">${h.pr>0?f1(h.pr):'0'}</td><td>${f0(h.cc)}%</td><td>${f0(h.tp)}°</td><td style="text-align:left">${WMO[h.wc]||''}</td></tr>`}).join('');
+ $('#hourly').innerHTML=`<thead><tr><th>Saat</th><th>Rüzgâr kn</th><th>Hamle kn</th><th>Dalga m</th><th>Periyot sn</th><th>Akıntı kn</th><th>Deniz sev. cm</th><th>Basınç hPa</th><th>Yağış ihtimali</th><th>Yağış mm</th><th>Bulut</th><th>Sıcaklık</th><th>Hava</th></tr></thead><tbody>${rows}</tbody>`;
+}
+
+/* ---- tide ---- */
+function extremes(){
+ if(!M)return[];const t=M.hourly.time,v=M.hourly.sea_level_height_msl,E=[];
+ for(let i=1;i<v.length-1;i++){
+  const a=v[i-1],b=v[i],c=v[i+1];if(a==null||b==null||c==null)continue;
+  const hi=b>a&&b>=c,lo=b<a&&b<=c;if(!hi&&!lo)continue;
+  const den=a-2*b+c,dx=den?0.5*(a-c)/den:0,val=b-0.25*(a-c)*dx;
+  const tt=toLoc(new Date(toReal(t[i]).getTime()+dx*3600000));
+  E.push({type:hi?'Y':'A',t:tt,v:val});
+ }
+ return E;
+}
+function nextExt(t){const E=extremes();return E.find(e=>e.t>t)||null}
+function tide(){
+ const svg=$('#tsvg');
+ if(!M||!M.hourly.sea_level_height_msl||M.hourly.sea_level_height_msl.every(x=>x==null)){svg.innerHTML='';$('#text').innerHTML='';$('#tnote').textContent='Bu nokta için deniz seviyesi verisi yok.';return}
+ const d=W.daily.time[dayIdx],T=M.hourly.time,V=M.hourly.sea_level_height_msl;
+ const idx=T.map((t,i)=>t.startsWith(d)?i:-1).filter(i=>i>=0);
+ if(idx[idx.length-1]+1<T.length)idx.push(idx[idx.length-1]+1);
+ const pts=idx.map(i=>({x:(toReal(T[i])-toReal(d+'T00:00'))/3600000,y:V[i]})).filter(p=>p.y!=null);
+ const w=svg.clientWidth||600,h=220,pl=40,pr=10,pt=14,pb=26;
+ const ys=pts.map(p=>p.y),mn=Math.min(...ys),mxv=Math.max(...ys),pad=Math.max(0.03,(mxv-mn)*0.15);
+ const y0=mn-pad,y1=mxv+pad;
+ const X=x=>pl+(w-pl-pr)*x/24,Y=y=>pt+(h-pt-pb)*(1-(y-y0)/(y1-y0));
+ const path=pts.map((p,i)=>(i?'L':'M')+X(p.x).toFixed(1)+' '+Y(p.y).toFixed(1)).join(' ');
+ const area=path+` L${X(pts[pts.length-1].x)} ${h-pb} L${X(pts[0].x)} ${h-pb} Z`;
+ let g='';
+ for(let hh=0;hh<=24;hh+=3)g+=`<line x1="${X(hh)}" x2="${X(hh)}" y1="${pt}" y2="${h-pb}" stroke="currentColor" opacity=".12"/><text x="${X(hh)}" y="${h-8}" font-size="12" text-anchor="middle" fill="currentColor" opacity=".7">${String(hh).padStart(2,'0')}</text>`;
+ const tk=[y0+pad,(y0+y1)/2,y1-pad];
+ tk.forEach(v=>g+=`<text x="${pl-6}" y="${Y(v)+4}" font-size="12" text-anchor="end" fill="currentColor" opacity=".7">${f0(v*100)}</text>`);
+ // sunrise/sunset shade
+ const sr=W.daily.sunrise[dayIdx],ss=W.daily.sunset[dayIdx];
+ const hx=s=>(toReal(s)-toReal(d+'T00:00'))/3600000;
+ const night=`<rect x="${X(0)}" y="${pt}" width="${X(hx(sr))-X(0)}" height="${h-pt-pb}" fill="currentColor" opacity=".06"/><rect x="${X(hx(ss))}" y="${pt}" width="${X(24)-X(hx(ss))}" height="${h-pt-pb}" fill="currentColor" opacity=".06"/>`;
+ const E=extremes().filter(e=>e.t.startsWith(d));
+ let ex=E.map(e=>{const x=X(hx(e.t)),y=Y(e.v);return `<circle cx="${x}" cy="${y}" r="4" fill="${e.type==='Y'?'#ff6b4a':'#0f5c70'}"/><text x="${x}" y="${e.type==='Y'?y-9:y+18}" font-size="12" text-anchor="middle" fill="currentColor">${hm(e.t)}</text>`}).join('');
+ let nowl='';if(dayIdx===0){const nx=(Date.now()-toReal(d+'T00:00'))/3600000;if(nx>=0&&nx<=24)nowl=`<line x1="${X(nx)}" x2="${X(nx)}" y1="${pt}" y2="${h-pb}" stroke="#ff6b4a" stroke-width="2" stroke-dasharray="4 3"/>`}
+ svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+ svg.innerHTML=`${night}${g}<path d="${area}" fill="#0f5c70" opacity=".22"/><path d="${path}" fill="none" stroke="#0f8fa8" stroke-width="2.5"/>${nowl}${ex}`;
+ const nl=nowLoc();
+ const list=(dayIdx===0?extremes().filter(e=>e.t>=nl):extremes().filter(e=>e.t.startsWith(d))).slice(0,6);
+ $('#text').innerHTML=list.map(e=>{const l=dlabel(e.t.slice(0,10));return `<div><span>${e.type==='Y'?'Yüksek su':'Alçak su'}</span><b>${hm(e.t)}</b>${l.g} ${l.t} · ${f0(e.v*100)} cm</div>`}).join('');
+ const rng=(mxv-mn)*100;
+ $('#tnote').textContent=`Bugünkü salınım yaklaşık ${f0(rng)} cm. Değerler ortalama deniz seviyesine (MSL) göre, model tahminidir. Gölgeli alanlar gece saatleri.`;
+}
+
+/* ---- astro ---- */
+function astro(){
+ const lat=place.lat,lon=place.lon,d=W.daily.time[dayIdx];
+ const noon=toReal(d+'T12:00'),mid=toReal(d+'T00:00').getTime();
+ const ill=SunCalc.getMoonIllumination(noon),p=ill.phase,fr=ill.fraction;
+ const PN=p<0.03||p>0.97?'Yeni ay':p<0.22?'Büyüyen hilal':p<0.28?'İlk dördün':p<0.47?'Büyüyen şişkin ay':p<0.53?'Dolunay':p<0.72?'Küçülen şişkin ay':p<0.78?'Son dördün':'Küçülen hilal';
+ const age=p*29.53;
+ // moon drawing
+ const r=44,c=50,rx=Math.abs(Math.cos(2*Math.PI*p))*r;
+ const wax=p<0.5;const outer=wax?1:0;
+ const term=wax?(p<0.25?0:1):(p<0.75?0:1);
+ const lit=fr<0.01?'':`<path d="M${c} ${c-r} A${r} ${r} 0 0 ${outer} ${c} ${c+r} A${rx} ${r} 0 0 ${term} ${c} ${c-r}Z" fill="#f4efd8"/>`;
+ $('#msvg').innerHTML=`<g${lat<0?' transform="translate(100 0) scale(-1 1)"':''}><circle cx="${c}" cy="${c}" r="${r}" fill="#24343a"/>${fr>0.99?`<circle cx="${c}" cy="${c}" r="${r}" fill="#f4efd8"/>`:lit}</g><circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="currentColor" opacity=".25"/>`;
+ const spring=fr>0.9||fr<0.1,neap=Math.abs(fr-0.5)<0.12;
+ $('#mtxt').innerHTML=`<h3 style="font-size:26px">${PN}</h3><div>Aydınlık %${f0(fr*100)} · ay yaşı ${f1(age)} gün</div><div class="note">${spring?'Kuvvetli gelgit dönemi (sizigi): akıntılar daha güçlü olabilir.':neap?'Zayıf gelgit dönemi (kuadratür): akıntılar daha zayıf.':'Gelgit etkisi orta düzeyde.'}</div>`;
+ // scan moon altitude every 5 min
+ const S=[];for(let m=0;m<=1440;m+=5){const t=new Date(mid+m*60000);S.push({m,a:SunCalc.getMoonPosition(t,lat,lon).altitude})}
+ const H0=0.133*Math.PI/180;let rise=null,set=null,up=null,lo=null;
+ for(let i=1;i<S.length;i++){const a=S[i-1].a-H0,b=S[i].a-H0;
+  if(a<0&&b>=0&&rise==null)rise=S[i-1].m+5*(-a/(b-a));
+  if(a>=0&&b<0&&set==null)set=S[i-1].m+5*(a/(a-b));
+  if(i<S.length-1){if(S[i].a>S[i-1].a&&S[i].a>=S[i+1].a)up=S[i].m;if(S[i].a<S[i-1].a&&S[i].a<=S[i+1].a)lo=S[i].m}}
+ const mm=m=>m==null?'—':String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(Math.round(m%60)).padStart(2,'0').replace('60','59');
+ const sun=SunCalc.getTimes(noon,lat,lon);
+ const st2=t=>t&&!isNaN(t)?hm(toLoc(t)):'—';
+ const sr=W.daily.sunrise[dayIdx],ss=W.daily.sunset[dayIdx];
+ const dl=(toReal(ss)-toReal(sr))/60000;
+ $('#astro').innerHTML=[
+  ['Şafak (denizci alacası)',st2(sun.nauticalDawn)],['Gün doğumu',hm(sr)],['Gün batımı',hm(ss)],['Akşam alacası (denizci)',st2(sun.nauticalDusk)],
+  ['Gün uzunluğu',Math.floor(dl/60)+' sa '+Math.round(dl%60)+' dk'],['Ay doğuşu',mm(rise)],['Ay batışı',mm(set)],['Ay tepe noktası',mm(up)],
+  ['UV indeksi (en yüksek)',f1(W.daily.uv_index_max[dayIdx])]
+ ].map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join('');
+ // solunar: major ±60 around transits, minor ±30 around rise/set
+ const per=[];if(up!=null)per.push({a:up-60,b:up+60,k:'mj'});if(lo!=null)per.push({a:lo-60,b:lo+60,k:'mj'});
+ if(rise!=null)per.push({a:rise-30,b:rise+30,k:'mn'});if(set!=null)per.push({a:set-30,b:set+30,k:'mn'});
+ const pc=m=>Math.max(0,Math.min(100,m/14.4));
+ const srm=(toReal(sr)-mid)/60000,ssm=(toReal(ss)-mid)/60000;
+ const bars=`<i class="dl" style="left:${pc(srm)}%;width:${pc(ssm)-pc(srm)}%"></i>`+per.map(q=>`<i class="${q.k}" style="left:${pc(q.a)}%;width:${pc(q.b)-pc(q.a)}%"></i>`).join('');
+ per.sort((a,b)=>a.a-b.a);
+ $('#sol').innerHTML=`<b>Solunar av saatleri</b><div class="tl">${bars}</div><div class="tlx"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+ <p class="note" style="margin:6px 0 0">${per.map(q=>`<span style="color:${q.k==='mj'?'var(--acc)':'var(--sea2)'};font-weight:600">${q.k==='mj'?'Büyük':'Küçük'}</span> ${mm(Math.max(0,q.a))}–${mm(Math.min(1439,q.b))}`).join(' · ')||'—'}</p>
+ <p class="note" style="margin:4px 0 0">Büyük dönem: ay tepedeyken ve ufkun tam altındayken (±1 saat). Küçük dönem: ay doğarken ve batarken (±30 dk). Sarı alan gündüz. Geleneksel balıkçı takvimi yöntemidir, garanti değildir.</p>`;
+}
+
+/* ---- windy + links ---- */
+const OV=[['wind','Rüzgâr','ecmwf'],['gust','Hamle','ecmwf'],['waves','Dalga','ecmwfWaves'],['swell1','Soluğan','ecmwfWaves'],['currents','Akıntı','cmems'],['rain','Yağış','ecmwf'],['temp','Sıcaklık','ecmwf']];
+function windy(){
+ if(!place)return;
+ $('#ov').innerHTML=OV.map(o=>`<button type="button" data-o="${o[0]}" aria-pressed="${o[0]===overlay}">${o[1]}</button>`).join('');
+ $('#ov').querySelectorAll('button').forEach(b=>b.onclick=()=>{overlay=b.dataset.o;windy()});
+ const o=OV.find(x=>x[0]===overlay);
+ const q=new URLSearchParams({lat:place.lat.toFixed(3),lon:place.lon.toFixed(3),detailLat:place.lat.toFixed(3),detailLon:place.lon.toFixed(3),zoom:9,level:'surface',overlay:o[0],product:o[2],menu:'',message:'true',marker:'true',calendar:'now',pressure:'true',type:'map',location:'coordinates',detail:'',metricWind:'kt',metricTemp:'°C',radarRange:'-1'});
+ $('#windy').src='https://embed.windy.com/embed2.html?'+q;
+}
+function links(){
+ const la=place.lat.toFixed(4),lo=place.lon.toFixed(4);
+ const L=[
+  ['Windy',`https://www.windy.com/?${la},${lo},10`,'Rüzgâr, hamle, dalga, akıntı; ECMWF/GFS/ICON karşılaştırması'],
+  ['Windy — dalga',`https://www.windy.com/-Waves-waves?waves,${la},${lo},10`,'Dalga yüksekliği ve yönü haritası'],
+  ['Windguru',`https://www.windguru.cz/map/?lat=${la}&lon=${lo}&zoom=10`,'Haritadan en yakın spotu seç; GFS, ICON, WRF tabloları'],
+  ['MGM — Denizcilik',`https://www.mgm.gov.tr/deniz/`,'Resmî denizcilik raporları, fırtına ve kuvvetli rüzgâr uyarıları'],
+  ['Poseidon (HCMR)',`https://poseidon.hcmr.gr/`,'Ege ve Akdeniz için dalga ve akıntı tahmin haritaları'],
+  ['Copernicus Marine',`https://data.marine.copernicus.eu/viewer/expert?view=viewer&crs=epsg%3A4326&t=&z=0&center=${lo}%2C${la}&zoom=8`,'Akıntı ve deniz suyu sıcaklığı kaynağı (AB)'],
+  ['Tide-Forecast',`https://www.tide-forecast.com/`,'Liman bazlı gelgit tabloları'],
+  ['Open-Meteo',`https://open-meteo.com/en/docs/marine-weather-api#latitude=${la}&longitude=${lo}`,'Bu sayfadaki verilerin ham hâli'],
+ ];
+ $('#links').innerHTML=L.map(x=>`<a href="${x[1]}" target="_blank" rel="noopener"><b>${x[0]} ↗</b><span>${x[2]}</span></a>`).join('');
+}
+
+const ro=new ResizeObserver(()=>{if(W&&M)tide()});ro.observe($('#tsvg'));
+const ro2=new ResizeObserver(()=>{if(W)pressure()});ro2.observe($('#psvg'));
+const ro3=new ResizeObserver(()=>{if(W)rain()});ro3.observe($('#rsvg'));
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+initSettings();chips();
+if(place)load();else setPlace({name:'İstanbul Boğazı',sub:'Türkiye',lat:41.08,lon:29.06});
+}
+</script>
+</body>
+</html>

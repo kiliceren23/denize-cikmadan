@@ -1,0 +1,16 @@
+{
+  "name": "Denize çıkmadan",
+  "short_name": "Denize çık",
+  "description": "Rüzgâr, dalga, akıntı, gelgit, hava, basınç, ay ve güneş — denize çıkmadan önce.",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#073b4c",
+  "theme_color": "#073b4c",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
